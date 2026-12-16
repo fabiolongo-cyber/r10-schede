@@ -74,15 +74,19 @@ jobs:
 
       - name: Riepilogo errori
         if: failure()
+        shell: bash {0}
         run: |
           : > "$RUNNER_TEMP/summary.txt"
           for f in "$RUNNER_TEMP"/gradle-*.log; do
             [ -f "$f" ] || continue
             {
-              grep -E '^e: ' "$f" | sed -E 's#^e: file://[^ ]*/r10-schede/#e: #'
-              grep -E ' FAILED$' -A4 "$f"
-              awk '/\* What went wrong:/{p=1;n=0} p{print; if(++n>10)p=0}' "$f"
+              grep -E '^e: ' "$f" | sed -E 's#^e: file://[^ ]*/r10-schede/#e: #' || true
+              grep -E ' FAILED$' -A4 "$f" || true
+              awk '/\* What went wrong:/{p=1;n=0} p{print; if(++n>10)p=0}' "$f" || true
             } >> "$RUNNER_TEMP/summary.txt"
+            if [ ! -s "$RUNNER_TEMP/summary.txt" ]; then
+              tail -n 60 "$f" >> "$RUNNER_TEMP/summary.txt"
+            fi
           done
           head -n 225 "$RUNNER_TEMP/summary.txt" | split -l 25 - "$RUNNER_TEMP/chunk-"
           for c in "$RUNNER_TEMP"/chunk-*; do
