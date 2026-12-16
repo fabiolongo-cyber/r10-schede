@@ -91,7 +91,7 @@ private fun GuideHeading(text: String) {
     )
 }
 
-/** Guide dei calcolatori, nello stesso ordine delle schede (Stelle, Ora d'oro, Tempo, PdC). */
+/** Guide dei calcolatori, nello stesso ordine delle schede (Stelle, Ora d'oro, Sole e Luna, Tempo, PdC). */
 val CALC_GUIDES = listOf(
     ToolInfo(
         purpose = "Per fotografare il **cielo stellato** e la **Via Lattea**. La Terra ruota: se la posa è troppo lunga le stelle " +
@@ -121,6 +121,22 @@ val CALC_GUIDES = listOf(
             "**Ora blu**: sole appena sotto l'orizzonte, cielo blu intenso. Dura 20–40 minuti, ideale per città illuminate con il **treppiede**.",
             "Montagne e palazzi all'orizzonte anticipano il tramonto reale rispetto all'orario calcolato.",
             "Per un altro luogo scrivi le coordinate: le trovi su Maps tenendo premuto un punto della mappa.",
+        ),
+    ),
+    ToolInfo(
+        purpose = "Per sapere **da dove** sorgono e tramontano sole e luna, in che **fase** è la luna e quando il cielo è **completamente buio**. " +
+            "Serve a scegliere il punto di ripresa: il sole dietro il monumento, la luna che sorge sopra la montagna, una notte senza luna per la Via Lattea.",
+        steps = listOf(
+            "Controlla il **luogo** (si cambia nella scheda Ora d'oro) e scegli il **giorno** con le frecce.",
+            "Tieni il telefono **in piano** o in verticale come per scattare: il quadrante ruota e la **tacca in alto** indica dove stai guardando.",
+            "Girati finché la tacca coincide con il segno di alba, tramonto o luna: quella è la direzione in cui li vedrai.",
+        ),
+        tips = listOf(
+            "Cerchi **vuoti** = direzione di alba, tramonto e sorgere/tramonto della luna nel giorno scelto. Cerchi **pieni** = dove sono sole e luna adesso.",
+            "Tieni il telefono lontano da oggetti metallici e magneti (custodie con calamita, auto): falsano la bussola. Se è imprecisa, muovilo disegnando un **8**.",
+            "Per la **Via Lattea** servono buio completo e luna poco illuminata o sotto l'orizzonte.",
+            "La **luna piena** sorge più o meno al tramonto: è il momento migliore per fotografarla sopra un paesaggio ancora illuminato.",
+            "Gli orari valgono per un orizzonte piatto: montagne e palazzi li spostano di qualche minuto.",
         ),
     ),
     ToolInfo(

@@ -91,6 +91,8 @@ fun R10App(vm: AppViewModel) {
                 is Screen.Guide -> GuideScreen(vm, data, s, requestMic)
                 is Screen.Calc -> CalcScreen(vm, s)
                 is Screen.Camera -> CameraScreen(vm, data, s)
+                is Screen.Sky -> SkyScreen(vm, s)
+                Screen.Places -> PlacesScreen(vm, data)
                 Screen.Settings -> SettingsScreen(vm)
                 Screen.Credits -> CreditsScreen(vm, data)
             }

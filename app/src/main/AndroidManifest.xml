@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- L'app non usa la rete. La libreria ML Kit aggiunge il permesso INTERNET per le sue statistiche
-         d'uso anonime; il riconoscimento della scena avviene comunque tutto sul telefono. -->
+    <!-- Rete usata solo per: orbite dei satelliti (CelesTrak, senza inviare la posizione) e ricerca dei
+         luoghi (OpenStreetMap, posizione arrotondata a ~1 km, solo premendo Cerca). Schede, calcolatori e
+         riconoscimento della scena (ML Kit) funzionano tutti sul telefono. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.CAMERA" />

@@ -11,8 +11,13 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import it.r10schede.calc.SatPasses
 import it.r10schede.data.AppData
+import it.r10schede.data.Net
+import it.r10schede.data.PhotoPlace
+import it.r10schede.data.Places
 import it.r10schede.data.Repository
+import it.r10schede.data.SkyRepository
 import it.r10schede.data.Scenario
 import it.r10schede.match.MatchResult
 import it.r10schede.match.SceneMatcher
@@ -47,8 +52,33 @@ sealed interface Screen {
     data class Guide(val id: String) : Screen
     data class Calc(val tab: Int = 0) : Screen
     data class Camera(val tab: Int = 0) : Screen
+    data class Sky(val tab: Int = 0) : Screen
+    data object Places : Screen
     data object Settings : Screen
     data object Credits : Screen
+}
+
+/** Stato dei passaggi dei satelliti. */
+sealed interface SatUi {
+    data object Idle : SatUi
+    data class Loading(val message: String) : SatUi
+    data class Ready(
+        val passes: List<SatPasses.Pass>,
+        val fetchedAt: Long,
+        val lat: Double,
+        val lon: Double,
+        /** avviso se i dati non sono stati aggiornati (per esempio senza rete) */
+        val warning: String? = null,
+    ) : SatUi
+    data class Error(val message: String) : SatUi
+}
+
+/** Stato della ricerca dei luoghi fotografici. */
+sealed interface PlacesUi {
+    data object Idle : PlacesUi
+    data object Loading : PlacesUi
+    data class Ready(val places: List<PhotoPlace>, val lat: Double, val lon: Double, val radiusKm: Int) : PlacesUi
+    data class Error(val message: String) : PlacesUi
 }
 
 data class ListenUi(
@@ -60,6 +90,12 @@ data class ListenUi(
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = Repository(app)
     private val store = SettingsStore(app)
+    private val sky = SkyRepository(app)
+
+    var satUi by mutableStateOf<SatUi>(SatUi.Idle)
+        private set
+    var placesUi by mutableStateOf<PlacesUi>(PlacesUi.Idle)
+        private set
     val tts = TtsEngine(app)
     val stt = SpeechInput(app)
 
@@ -314,6 +350,67 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             any("avanti", "prossim", "success", "vai", "ok", "fatto", "dopo", "continua") -> guideNext()
             attempt < MAX_COMMAND_RETRIES -> listenCommand(attempt + 1)
             else -> guideHint = "Non ho capito il comando: tocca il microfono per riprovare."
+        }
+    }
+
+    // ---------------- satelliti ----------------
+
+    /**
+     * Calcola i passaggi visibili per le prossime 72 ore. Riscarica le orbite se sono più vecchie di un giorno
+     * o se [force]; senza rete usa quelle salvate, se ci sono.
+     */
+    fun loadSatellites(force: Boolean) {
+        if (satUi is SatUi.Loading) return
+        val s = settings.value
+        val current = satUi
+        if (!force && current is SatUi.Ready && current.lat == s.lat && current.lon == s.lon &&
+            System.currentTimeMillis() - current.fetchedAt < SkyRepository.MAX_AGE_MS
+        ) return
+        viewModelScope.launch {
+            satUi = SatUi.Loading("Carico le orbite…")
+            var orbits = withContext(Dispatchers.IO) { sky.cached() }
+            var warning: String? = null
+            val stale = orbits?.let { System.currentTimeMillis() - it.fetchedAt > SkyRepository.MAX_AGE_MS } ?: true
+            if (force || stale) {
+                satUi = SatUi.Loading("Scarico le orbite aggiornate…")
+                val fresh = withContext(Dispatchers.IO) { runCatching { sky.download() } }
+                fresh.onSuccess { orbits = it }.onFailure {
+                    warning = if (orbits != null) "Senza connessione: uso le orbite salvate, i passaggi possono avere qualche minuto di errore." else null
+                }
+            }
+            val o = orbits
+            if (o == null) {
+                satUi = SatUi.Error("Per i satelliti serve una connessione internet, almeno la prima volta: le orbite cambiano ogni pochi giorni.")
+                return@launch
+            }
+            satUi = SatUi.Loading("Calcolo i passaggi sopra di te…")
+            val passes = withContext(Dispatchers.Default) {
+                SatPasses.passes(o.satellites, s.lat, s.lon, java.time.Instant.now(), hours = 72)
+            }
+            satUi = SatUi.Ready(passes.take(60), o.fetchedAt, s.lat, s.lon, warning)
+        }
+    }
+
+    // ---------------- luoghi ----------------
+
+    /** Cerca luoghi fotografici su OpenStreetMap entro [radiusKm] dalla posizione salvata (arrotondata a ~1 km). */
+    fun searchPlaces(radiusKm: Int) {
+        if (placesUi is PlacesUi.Loading) return
+        val s = settings.value
+        viewModelScope.launch {
+            placesUi = PlacesUi.Loading
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val body = Net.postForm(Places.ENDPOINT, "data", Places.query(s.lat, s.lon, radiusKm * 1000))
+                    Places.parse(body)
+                        .sortedBy { Places.distanceKm(s.lat, s.lon, it.lat, it.lon) }
+                        .take(60)
+                }
+            }
+            placesUi = result.fold(
+                onSuccess = { PlacesUi.Ready(it, s.lat, s.lon, radiusKm) },
+                onFailure = { PlacesUi.Error("Ricerca non riuscita: controlla la connessione e riprova tra un minuto (il servizio di OpenStreetMap a volte è occupato).") },
+            )
         }
     }
 

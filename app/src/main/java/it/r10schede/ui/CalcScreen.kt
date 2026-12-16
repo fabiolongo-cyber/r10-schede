@@ -77,7 +77,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private val TABS = listOf("Stelle", "Ora d'oro", "Tempo", "PdC")
+private val TABS = listOf("Stelle", "Ora d'oro", "Sole e Luna", "Tempo", "PdC")
 
 @Composable
 fun CalcScreen(vm: AppViewModel, screen: Screen.Calc) {
@@ -98,13 +98,13 @@ fun CalcScreen(vm: AppViewModel, screen: Screen.Calc) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             ToolGuide(CALC_GUIDES[tab])
-            if (tab != 1) {
+            if (tab != 1 && tab != 2) {
                 LabeledSlider("Focale", "$focal mm", focal.toFloat(), PhotoCalc.MIN_FOCAL.toFloat()..PhotoCalc.MAX_FOCAL.toFloat()) {
                     focal = it.roundToInt()
                     aperture = aperture.coerceAtLeast(PhotoCalc.maxAperture(focal))
                 }
             }
-            if (tab == 0 || tab == 3) {
+            if (tab == 0 || tab == 4) {
                 val effective = aperture.coerceAtLeast(PhotoCalc.maxAperture(focal))
                 Text("Diaframma", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -115,7 +115,8 @@ fun CalcScreen(vm: AppViewModel, screen: Screen.Calc) {
             when (tab) {
                 0 -> StarsTab(focal, n)
                 1 -> GoldenTab(vm)
-                2 -> ShutterTab(focal)
+                2 -> SunMoonTab(vm, onChangePlace = { tab = 1 })
+                3 -> ShutterTab(focal)
                 else -> DofTab(focal, n)
             }
         }
@@ -316,7 +317,7 @@ private fun SunCard(title: String, rows: List<Triple<String, String, Color>>) {
 }
 
 @SuppressLint("MissingPermission")
-private fun findLocation(context: Context, onResult: (Location?) -> Unit) {
+fun findLocation(context: Context, onResult: (Location?) -> Unit) {
     val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     val providers = lm.getProviders(true)
     val last = providers.mapNotNull { p -> runCatching { lm.getLastKnownLocation(p) }.getOrNull() }.maxByOrNull { it.time }

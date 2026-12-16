@@ -26,7 +26,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -45,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -78,17 +81,17 @@ fun HomeScreen(vm: AppViewModel, data: AppData) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
                         )
                     }
-                    FilledTonalIconButton(onClick = { vm.navigate(Screen.Camera()) }) {
-                        Icon(Icons.Filled.PhotoCamera, contentDescription = "Strumenti fotocamera")
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    FilledTonalIconButton(onClick = { vm.navigate(Screen.Calc()) }) {
-                        Icon(Icons.Filled.Calculate, contentDescription = "Calcolatori")
-                    }
-                    Spacer(Modifier.width(8.dp))
                     FilledTonalIconButton(onClick = { vm.navigate(Screen.Settings) }) {
                         Icon(Icons.Filled.Settings, contentDescription = "Impostazioni")
                     }
+                }
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    QuickAction(Icons.Filled.PhotoCamera, "Fotocamera", Modifier.weight(1f)) { vm.navigate(Screen.Camera()) }
+                    QuickAction(Icons.Filled.Calculate, "Calcolatori", Modifier.weight(1f)) { vm.navigate(Screen.Calc()) }
+                    QuickAction(Icons.Filled.NightsStay, "Cielo", Modifier.weight(1f)) { vm.navigate(Screen.Sky()) }
+                    QuickAction(Icons.Filled.Place, "Luoghi", Modifier.weight(1f)) { vm.navigate(Screen.Places) }
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -169,6 +172,25 @@ private fun ScenarioTile(sc: Scenario, onClick: () -> Unit) {
                 maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp),
             )
         }
+    }
+}
+
+/** Accesso rapido agli strumenti: icona su riquadro colorato con etichetta. */
+@Composable
+private fun QuickAction(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+        Text(
+            label, color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp, start = 2.dp, end = 2.dp),
+        )
     }
 }
 
