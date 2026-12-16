@@ -56,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -87,7 +88,7 @@ fun CardScreen(vm: AppViewModel, data: AppData, screen: Screen.Card) {
     val expanded = remember(sc.id) { mutableStateMapOf<Int, Boolean>() }
     var allOpen by remember(sc.id) { mutableStateOf(false) }
     val collapsed by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 60 } }
-    val photoHeight by animateDpAsState(if (collapsed) 60.dp else 200.dp, label = "photo")
+    val photoHeight by animateDpAsState(if (collapsed) 64.dp else 230.dp, label = "photo")
 
     val hasHeard = !screen.heard.isNullOrBlank()
     val headerCount = 1 + (if (hasHeard) 1 else 0) + (if (screen.askMiss != null) 1 else 0) + 1
@@ -106,7 +107,12 @@ fun CardScreen(vm: AppViewModel, data: AppData, screen: Screen.Card) {
                 sc.photo.file, contentDescription = sc.title,
                 modifier = Modifier.fillMaxSize(),
             )
-            if (collapsed) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
+            if (collapsed) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)))
+            else Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.35f), 0.3f to Color.Transparent, 1f to Color.Transparent),
+                ),
+            )
             IconButton(
                 onClick = { vm.back() },
                 modifier = Modifier.padding(10.dp).size(40.dp),
@@ -114,7 +120,7 @@ fun CardScreen(vm: AppViewModel, data: AppData, screen: Screen.Card) {
             ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro") }
             if (collapsed) {
                 Text(
-                    sc.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    "${sc.number()} · ${sc.title}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.align(Alignment.CenterStart).padding(start = 62.dp, end = 16.dp),
                 )
             } else {
@@ -129,13 +135,22 @@ fun CardScreen(vm: AppViewModel, data: AppData, screen: Screen.Card) {
 
         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
             item {
-                Column(Modifier.padding(bottom = 12.dp)) {
+                Column(Modifier.padding(bottom = 14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "N. ${sc.number()}",
+                            modifier = Modifier.background(catColor, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 3.dp),
+                            color = if (dark) Color(0xFF0F1419) else Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+                        )
+                        Spacer(Modifier.width(10.dp))
                         Box(Modifier.size(8.dp).background(catColor, CircleShape))
                         Spacer(Modifier.width(6.dp))
                         Text(cat.label.uppercase(), color = catColor, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
                     }
-                    Text(sc.title, fontSize = 23.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp, modifier = Modifier.padding(top = 4.dp))
+                    Text(
+                        sc.title, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 31.sp, letterSpacing = (-0.3).sp,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
                 }
             }
             if (hasHeard) item {
@@ -155,7 +170,7 @@ fun CardScreen(vm: AppViewModel, data: AppData, screen: Screen.Card) {
                                 val alt = data.scenario(id) ?: continue
                                 SuggestionChip(
                                     onClick = { vm.switchAlternative(id) },
-                                    label = { Text(alt.title) },
+                                    label = { Text("${alt.number()} · ${alt.title}") },
                                     colors = SuggestionChipDefaults.suggestionChipColors(labelColor = MaterialTheme.colorScheme.secondary),
                                     border = SuggestionChipDefaults.suggestionChipBorder(enabled = true, borderColor = MaterialTheme.colorScheme.primary),
                                 )

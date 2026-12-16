@@ -244,7 +244,7 @@ fun CreditsScreen(vm: AppViewModel, data: AppData) {
                         modifier = Modifier.size(54.dp).background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(8.dp)))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(sc.title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text("${sc.number()} · ${sc.title}", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                         Text("${sc.photo.author} · ${sc.photo.license}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(sc.photo.title, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }

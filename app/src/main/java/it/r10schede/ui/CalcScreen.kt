@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -58,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -79,6 +82,66 @@ import kotlin.math.roundToInt
 
 private val TABS = listOf("Stelle", "Ora d'oro", "Tempo", "PdC")
 
+/** Istruzioni brevi, una per calcolatore (stesso ordine di TABS). */
+private val HELP = listOf(
+    listOf(
+        "Scegli la **focale** e il **diaframma** che userai sul treppiede.",
+        "Leggi il **tempo massimo** di posa prima che le stelle diventino strisce.",
+        "Usa il valore **NPF** (più preciso) o poco meno; la regola 500 è solo indicativa.",
+    ),
+    listOf(
+        "Scegli il **luogo**: GPS, una città o le coordinate.",
+        "Scegli la **data** con il calendario.",
+        "**Ora d'oro**: luce calda e morbida per ritratti e paesaggi. **Ora blu**: cielo blu intenso per città illuminate, con il treppiede.",
+    ),
+    listOf(
+        "Imposta la **focale** che stai usando e se lo **stabilizzatore** è attivo.",
+        "Leggi il **tempo più lento** che puoi usare a mano libera senza foto mosse.",
+        "Se il soggetto si muove guarda la **tabella**: vale il tempo più veloce tra i due.",
+    ),
+    listOf(
+        "Imposta **focale**, **diaframma** e **distanza** dal soggetto.",
+        "Leggi la zona **nitida da… fino a…** e la profondità di campo.",
+        "Paesaggi: metti a fuoco sull'**iperfocale**. Sfondo sfocato: focale lunga, diaframma aperto, soggetto vicino.",
+    ),
+)
+
+/** Riquadro "Come si usa" richiudibile, in cima a ogni calcolatore. */
+@Composable
+private fun CalcHelp(steps: List<String>) {
+    var open by rememberSaveable { mutableStateOf(true) }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.large)
+            .clickable { open = !open }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "Come si usa", color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                modifier = Modifier.weight(1f),
+            )
+            Text(if (open) "Nascondi" else "Mostra", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+        }
+        if (open) {
+            steps.forEachIndexed { i, s ->
+                Row(Modifier.padding(top = 8.dp)) {
+                    Text(
+                        "${i + 1}", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                        modifier = Modifier.background(MaterialTheme.colorScheme.primary, CircleShape).size(20.dp).padding(top = 2.dp),
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(md(s), color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun CalcScreen(vm: AppViewModel, screen: Screen.Calc) {
     var tab by rememberSaveable { mutableIntStateOf(screen.tab) }
@@ -97,6 +160,7 @@ fun CalcScreen(vm: AppViewModel, screen: Screen.Calc) {
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            CalcHelp(HELP[tab])
             if (tab != 1) {
                 LabeledSlider("Focale", "$focal mm", focal.toFloat(), PhotoCalc.MIN_FOCAL.toFloat()..PhotoCalc.MAX_FOCAL.toFloat()) {
                     focal = it.roundToInt()
@@ -336,7 +400,8 @@ fun PillChip(label: String, selected: Boolean, onClick: () -> Unit) {
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(label) },
+        label = { Text(label, fontWeight = FontWeight.SemiBold) },
+        shape = CircleShape,
         colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = MaterialTheme.colorScheme.primary,
             selectedLabelColor = MaterialTheme.colorScheme.onPrimary,

@@ -133,7 +133,7 @@ fun ListenScreen(vm: AppViewModel, data: AppData, screen: Screen.Listen, request
                 for (id in ui.suggestions) {
                     val sc = data.scenario(id) ?: continue
                     OutlinedButton(onClick = { vm.pickSuggestion(id) }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                        Text(sc.title, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
+                        Text("${sc.number()} · ${sc.title}", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                     }
                 }
                 TextButton(onClick = { requestMic { vm.startListening() } }, enabled = available) { Text("Riprova") }

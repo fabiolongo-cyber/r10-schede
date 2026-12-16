@@ -58,6 +58,9 @@ fun md(text: String?): AnnotatedString = buildAnnotatedString {
 
 fun plain(text: String?): String = text.orEmpty().replace("**", "").replace("*", "")
 
+/** Numero visibile dello scenario, a due cifre: 01, 02 … 35. */
+fun it.r10schede.data.Scenario.number(): String = order.toString().padStart(2, '0')
+
 private object ImageCache {
     val cache = object : LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
@@ -107,7 +110,7 @@ fun openUrl(context: Context, url: String) {
 fun ScreenHeader(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro") }
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(title, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp)
     }
 }
 

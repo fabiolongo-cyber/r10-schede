@@ -1,11 +1,14 @@
 package it.r10schede.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import it.r10schede.data.Category
 
 private val DarkColors = darkColorScheme(
@@ -58,6 +61,15 @@ private val LightColors = lightColorScheme(
     error = Color(0xFFB3261E),
 )
 
+/** Angoli più arrotondati per un aspetto moderno. */
+private val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp),
+)
+
 /** Verde dello stato "in ascolto / installato". */
 val LocalIsDark = staticCompositionLocalOf { false }
 
@@ -77,6 +89,6 @@ fun sunColor(dark: Boolean) = if (dark) Color(0xFFFFC468) else Color(0xFFA64B00)
 @Composable
 fun R10Theme(dark: Boolean, content: @Composable () -> Unit) {
     androidx.compose.runtime.CompositionLocalProvider(LocalIsDark provides dark) {
-        MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, content = content)
+        MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, shapes = AppShapes, content = content)
     }
 }
