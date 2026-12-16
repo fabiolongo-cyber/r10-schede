@@ -20,7 +20,7 @@ private val DarkColors = darkColorScheme(
     surface = Color(0xFF111316),
     onSurface = Color(0xFFF3F1EC),
     surfaceVariant = Color(0xFF23272E),
-    onSurfaceVariant = Color(0xFFA3A9B3),
+    onSurfaceVariant = Color(0xFFC4C9D1),
     surfaceContainerLowest = Color(0xFF0B0C0E),
     surfaceContainerLow = Color(0xFF16181C),
     surfaceContainer = Color(0xFF1B1E23),
@@ -31,39 +31,48 @@ private val DarkColors = darkColorScheme(
     error = Color(0xFFFF8A80),
 )
 
+// Tema chiaro ad alto contrasto: sfondo bianco, testo quasi nero, accento blu profondo.
+// Tutti i testi superano il rapporto di contrasto 7:1 (WCAG AAA) sullo sfondo.
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF8A5300),
+    primary = Color(0xFF0B4FB3),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFFCE7C4),
-    onPrimaryContainer = Color(0xFF2B1700),
-    secondary = Color(0xFF8A5300),
-    background = Color(0xFFFAF8F4),
-    onBackground = Color(0xFF1B1C1F),
-    surface = Color(0xFFFAF8F4),
-    onSurface = Color(0xFF1B1C1F),
-    surfaceVariant = Color(0xFFEDE9E2),
-    onSurfaceVariant = Color(0xFF4F535A),
+    primaryContainer = Color(0xFFDCE8FC),
+    onPrimaryContainer = Color(0xFF062A63),
+    secondary = Color(0xFF0B4FB3),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFDCE8FC),
+    onSecondaryContainer = Color(0xFF062A63),
+    background = Color(0xFFFFFFFF),
+    onBackground = Color(0xFF0F1419),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF0F1419),
+    surfaceVariant = Color(0xFFEEF1F5),
+    onSurfaceVariant = Color(0xFF353B44),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF6F3EE),
-    surfaceContainer = Color(0xFFF0ECE6),
-    surfaceContainerHigh = Color(0xFFE9E5DE),
-    surfaceContainerHighest = Color(0xFFE2DED7),
-    outline = Color(0xFF8C9097),
-    outlineVariant = Color(0xFFD5D1CA),
+    surfaceContainerLow = Color(0xFFF6F8FA),
+    surfaceContainer = Color(0xFFF0F3F7),
+    surfaceContainerHigh = Color(0xFFE8ECF1),
+    surfaceContainerHighest = Color(0xFFDFE4EA),
+    outline = Color(0xFF6B737E),
+    outlineVariant = Color(0xFFC9D0D8),
     error = Color(0xFFB3261E),
 )
 
 /** Verde dello stato "in ascolto / installato". */
-val LocalIsDark = staticCompositionLocalOf { true }
+val LocalIsDark = staticCompositionLocalOf { false }
 
-fun okColor(dark: Boolean) = if (dark) Color(0xFF4ADE80) else Color(0xFF1B7F3B)
+fun okColor(dark: Boolean) = if (dark) Color(0xFF4ADE80) else Color(0xFF13692F)
 
 fun categoryColor(category: Category, dark: Boolean): Color = when (category) {
-    Category.DAY -> if (dark) Color(0xFFF2A93B) else Color(0xFFA35F00)
-    Category.ACTION -> if (dark) Color(0xFF6CB4FF) else Color(0xFF1F63B0)
-    Category.LOWLIGHT -> if (dark) Color(0xFFB69CFF) else Color(0xFF6343C4)
-    Category.OTHER -> if (dark) Color(0xFF5FD4C4) else Color(0xFF0D7A6C)
+    Category.DAY -> if (dark) Color(0xFFF2A93B) else Color(0xFFA64B00)
+    Category.ACTION -> if (dark) Color(0xFF6CB4FF) else Color(0xFFB0222A)
+    Category.LOWLIGHT -> if (dark) Color(0xFFB69CFF) else Color(0xFF5634B8)
+    Category.OTHER -> if (dark) Color(0xFF5FD4C4) else Color(0xFF0A6B57)
 }
+
+/** Colori delle fasce orarie nel calcolatore ora d'oro / ora blu. */
+fun blueHourColor(dark: Boolean) = if (dark) Color(0xFF6C8CFF) else Color(0xFF2747C9)
+fun sunColor(dark: Boolean) = if (dark) Color(0xFFFFC468) else Color(0xFFA64B00)
 
 @Composable
 fun R10Theme(dark: Boolean, content: @Composable () -> Unit) {

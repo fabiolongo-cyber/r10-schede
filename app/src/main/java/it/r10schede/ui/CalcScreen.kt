@@ -66,6 +66,9 @@ import it.r10schede.AppViewModel
 import it.r10schede.Screen
 import it.r10schede.calc.PhotoCalc
 import it.r10schede.calc.SunCalc
+import it.r10schede.ui.theme.LocalIsDark
+import it.r10schede.ui.theme.blueHourColor
+import it.r10schede.ui.theme.sunColor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -257,15 +260,19 @@ private fun GoldenTab(vm: AppViewModel) {
     }
 
     val t = SunCalc.times(settings.lat, settings.lon, date)
+    val dark = LocalIsDark.current
+    val blue = blueHourColor(dark)
+    val sun = sunColor(dark)
+    val gold = if (dark) MaterialTheme.colorScheme.primary else Color(0xFF8A5A00)
     SunCard("Mattino", listOf(
-        Triple("Ora blu", range(t.blueMorningStart, t.goldenMorningStart), Color(0xFF6C8CFF)),
-        Triple("Ora d'oro", range(t.goldenMorningStart, t.goldenMorningEnd), MaterialTheme.colorScheme.primary),
-        Triple("Alba", fmt(t.sunrise), Color(0xFFFFC468)),
+        Triple("Ora blu", range(t.blueMorningStart, t.goldenMorningStart), blue),
+        Triple("Ora d'oro", range(t.goldenMorningStart, t.goldenMorningEnd), gold),
+        Triple("Alba", fmt(t.sunrise), sun),
     ))
     SunCard("Sera", listOf(
-        Triple("Tramonto", fmt(t.sunset), Color(0xFFFFC468)),
-        Triple("Ora d'oro", range(t.goldenEveningStart, t.goldenEveningEnd), MaterialTheme.colorScheme.primary),
-        Triple("Ora blu", range(t.goldenEveningEnd, t.blueEveningEnd), Color(0xFF6C8CFF)),
+        Triple("Tramonto", fmt(t.sunset), sun),
+        Triple("Ora d'oro", range(t.goldenEveningStart, t.goldenEveningEnd), gold),
+        Triple("Ora blu", range(t.goldenEveningEnd, t.blueEveningEnd), blue),
     ))
     Text("Calcolo astronomico offline: precisione di 1-2 minuti, senza contare montagne all'orizzonte.",
         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)

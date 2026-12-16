@@ -23,7 +23,7 @@ data class AppSettings(
     val readMode: ReadMode = ReadMode.HOWTO,
     val rate: Float = 1.0f,
     val pitch: Float = 1.0f,
-    val theme: ThemeMode = ThemeMode.SYSTEM,
+    val theme: ThemeMode = ThemeMode.LIGHT,
     val voiceName: String? = null,
     val lat: Double = 45.46,
     val lon: Double = 9.19,
@@ -37,7 +37,8 @@ class SettingsStore(private val context: Context) {
         val readMode = stringPreferencesKey("read_mode")
         val rate = floatPreferencesKey("rate")
         val pitch = floatPreferencesKey("pitch")
-        val theme = stringPreferencesKey("theme")
+        // Chiave nuova: con il tema chiaro predefinito il valore salvato dalla 1.0.7 viene ignorato.
+        val theme = stringPreferencesKey("theme_v2")
         val voice = stringPreferencesKey("voice")
         val lat = doublePreferencesKey("lat")
         val lon = doublePreferencesKey("lon")
@@ -64,7 +65,7 @@ class SettingsStore(private val context: Context) {
                 readMode = p[K.readMode]?.let { runCatching { ReadMode.valueOf(it) }.getOrNull() } ?: ReadMode.HOWTO,
                 rate = p[K.rate] ?: 1f,
                 pitch = p[K.pitch] ?: 1f,
-                theme = p[K.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
+                theme = p[K.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.LIGHT,
                 voiceName = p[K.voice]?.takeIf { it.isNotBlank() },
                 lat = p[K.lat] ?: 45.46,
                 lon = p[K.lon] ?: 9.19,
