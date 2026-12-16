@@ -60,13 +60,36 @@ jobs:
           echo "Chiave di firma pronta."
 
       - name: Test
-        run: gradle --no-daemon :app:testReleaseUnitTest
+        run: |
+          set -o pipefail
+          gradle --no-daemon :app:testReleaseUnitTest 2>&1 | tee "$RUNNER_TEMP/gradle-test.log"
 
       - name: Compila APK firmata
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle --no-daemon :app:assembleRelease
+        run: |
+          set -o pipefail
+          gradle --no-daemon :app:assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+
+      - name: Riepilogo errori
+        if: failure()
+        run: |
+          : > "$RUNNER_TEMP/summary.txt"
+          for f in "$RUNNER_TEMP"/gradle-*.log; do
+            [ -f "$f" ] || continue
+            {
+              grep -E '^e: ' "$f" | sed -E 's#^e: file://[^ ]*/r10-schede/#e: #'
+              grep -E ' FAILED$' -A4 "$f"
+              awk '/\* What went wrong:/{p=1;n=0} p{print; if(++n>10)p=0}' "$f"
+            } >> "$RUNNER_TEMP/summary.txt"
+          done
+          head -n 225 "$RUNNER_TEMP/summary.txt" | split -l 25 - "$RUNNER_TEMP/chunk-"
+          for c in "$RUNNER_TEMP"/chunk-*; do
+            [ -f "$c" ] || continue
+            msg=$(sed 's/%/%25/g; s/\r//g' "$c" | awk 'BEGIN{ORS="%0A"} {print}')
+            echo "::error title=Errori Gradle::$msg"
+          done
 
       - name: Rinomina APK
         run: |
