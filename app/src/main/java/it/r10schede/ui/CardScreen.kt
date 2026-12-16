@@ -160,7 +160,8 @@ fun CardScreen(vm: AppViewModel, data: AppData, screen: Screen.Card) {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        buildString { append("Hai detto: “"); append(screen.heard); append("”") },
+                        if (screen.fromCamera) "Nell'inquadratura: ${screen.heard}"
+                        else buildString { append("Hai detto: “"); append(screen.heard); append("”") },
                         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, fontStyle = FontStyle.Italic,
                     )
                     if (screen.alts.isNotEmpty()) {

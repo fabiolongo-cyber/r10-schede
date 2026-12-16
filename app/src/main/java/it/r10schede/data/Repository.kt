@@ -8,6 +8,7 @@ data class AppData(
     val scenarios: List<Scenario>,
     val keywords: KeywordConfig,
     val ttsDictionary: TtsDictionary,
+    val sceneLabels: it.r10schede.match.SceneLabelConfig = it.r10schede.match.SceneLabelConfig(),
 ) {
     private val byId = scenarios.associateBy { it.id }
     fun scenario(id: String): Scenario? = byId[id]
@@ -27,6 +28,7 @@ class Repository(private val context: Context) {
             scenarios = file.scenarios.sortedBy { it.order },
             keywords = json.decodeFromString<KeywordConfig>(asset("keywords.json")),
             ttsDictionary = json.decodeFromString<TtsDictionary>(asset("tts_dictionary.json")),
+            sceneLabels = json.decodeFromString<it.r10schede.match.SceneLabelConfig>(asset("scene_labels.json")),
         )
     }
 }

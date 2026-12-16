@@ -41,9 +41,12 @@ sealed interface Screen {
         val highlight: Int = -1,
         val askMiss: String? = null,
         val token: Int = 0,
+        /** true se la scheda arriva dal riconoscimento con la fotocamera ([heard] = cosa ha visto). */
+        val fromCamera: Boolean = false,
     ) : Screen
     data class Guide(val id: String) : Screen
     data class Calc(val tab: Int = 0) : Screen
+    data class Camera(val tab: Int = 0) : Screen
     data object Settings : Screen
     data object Credits : Screen
 }
@@ -203,8 +206,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun switchAlternative(id: String) {
         val c = current as? Screen.Card ?: return
         stopVoice()
-        replaceTop(Screen.Card(id, c.heard, (listOf(c.id) + c.alts).filter { it != id }))
+        replaceTop(c.copy(id = id, alts = (listOf(c.id) + c.alts).filter { it != id }, highlight = -1, askMiss = null))
     }
+
+    // ---------------- riconoscimento con la fotocamera ----------------
+
+    fun hasCameraPermission(): Boolean =
+        ContextCompat.checkSelfPermission(getApplication(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+    /** Cerca lo scenario per la frase costruita da ciò che la fotocamera ha visto. */
+    fun matchScene(phrase: String): MatchResult? {
+        val m = matcher ?: return null
+        if (phrase.isBlank()) return null
+        return m.match(phrase)
+    }
+
+    /** Apre la scheda proposta dal riconoscimento; [seen] è il testo mostrato in "Nell'inquadratura". */
+    fun openSceneCard(id: String, seen: String, alts: List<String>) =
+        navigate(Screen.Card(id, heard = seen.ifBlank { null }, alts = alts, fromCamera = true))
 
     fun n(s: String?): String = normalizer?.normalize(s) ?: s.orEmpty()
 

@@ -18,4 +18,5 @@ object TestData {
     val scenarios by lazy { json.decodeFromString<ScenarioFile>(asset("scenarios.json")).scenarios }
     val keywords by lazy { json.decodeFromString<KeywordConfig>(asset("keywords.json")) }
     val tts by lazy { json.decodeFromString<TtsDictionary>(asset("tts_dictionary.json")) }
+    val sceneLabels by lazy { json.decodeFromString<it.r10schede.match.SceneLabelConfig>(asset("scene_labels.json")) }
 }

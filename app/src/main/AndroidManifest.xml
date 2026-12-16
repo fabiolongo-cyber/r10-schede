@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Nessun permesso INTERNET: l'app funziona solo offline. -->
+    <!-- L'app non usa la rete. La libreria ML Kit aggiunge il permesso INTERNET per le sue statistiche
+         d'uso anonime; il riconoscimento della scena avviene comunque tutto sul telefono. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <queries>
         <intent>

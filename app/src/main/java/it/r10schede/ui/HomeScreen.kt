@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -77,6 +78,10 @@ fun HomeScreen(vm: AppViewModel, data: AppData) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
                         )
                     }
+                    FilledTonalIconButton(onClick = { vm.navigate(Screen.Camera()) }) {
+                        Icon(Icons.Filled.PhotoCamera, contentDescription = "Strumenti fotocamera")
+                    }
+                    Spacer(Modifier.width(8.dp))
                     FilledTonalIconButton(onClick = { vm.navigate(Screen.Calc()) }) {
                         Icon(Icons.Filled.Calculate, contentDescription = "Calcolatori")
                     }
