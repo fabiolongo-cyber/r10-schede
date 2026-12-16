@@ -18,7 +18,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,7 +60,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private val SKY_TABS = listOf("Pianeti", "Via Lattea", "Stelle cadenti", "Satelliti")
+private val SKY_TABS = listOf("Pianeti visibili", "Via Lattea", "Stelle cadenti", "ISS e satelliti")
 private val HM = DateTimeFormatter.ofPattern("HH:mm")
 private val DAY_LONG = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ITALIAN)
 private val DAY_SHORT = DateTimeFormatter.ofPattern("d MMM", Locale.ITALIAN)
@@ -88,6 +90,11 @@ fun SkyScreen(vm: AppViewModel, screen: Screen.Sky) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             LocationBar(vm)
+            Button(onClick = { vm.navigate(Screen.SkyView()) }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Filled.Explore, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Trova nel cielo: dove puntare")
+            }
             if (tab == 0 || tab == 1) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { offset -= 1 }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Notte prima") }
@@ -100,8 +107,8 @@ fun SkyScreen(vm: AppViewModel, screen: Screen.Sky) {
                 if (offset != 0) TextButton(onClick = { offset = 0 }, modifier = Modifier.fillMaxWidth()) { Text("Torna a stanotte") }
             }
             when (tab) {
-                0 -> PlanetsTab(settings.lat, settings.lon, date, zone)
-                1 -> MilkyWayTab(settings.lat, settings.lon, date, zone)
+                0 -> PlanetsTab(settings.lat, settings.lon, date, zone) { vm.navigate(Screen.SkyView(it)) }
+                1 -> MilkyWayTab(settings.lat, settings.lon, date, zone) { vm.navigate(Screen.SkyView("core")) }
                 2 -> ShowersTab(settings.lat, settings.lon, zone)
                 else -> SatellitesTab(vm, settings.lat, settings.lon)
             }
@@ -120,7 +127,7 @@ private fun InfoCard(content: @Composable () -> Unit) {
 
 // ---------------------------------------------------------------- pianeti
 
-private fun planetColor(p: Planets.Planet, dark: Boolean): Color = when (p) {
+internal fun planetColor(p: Planets.Planet, dark: Boolean): Color = when (p) {
     Planets.Planet.MERCURY -> if (dark) Color(0xFFB0B4BA) else Color(0xFF6B7078)
     Planets.Planet.VENUS -> if (dark) Color(0xFFFFE6A3) else Color(0xFFB08400)
     Planets.Planet.MARS -> if (dark) Color(0xFFFF8A65) else Color(0xFFC0461B)
@@ -129,7 +136,7 @@ private fun planetColor(p: Planets.Planet, dark: Boolean): Color = when (p) {
 }
 
 @Composable
-private fun PlanetsTab(lat: Double, lon: Double, date: LocalDate, zone: ZoneId) {
+private fun PlanetsTab(lat: Double, lon: Double, date: LocalDate, zone: ZoneId, onShow: (String) -> Unit) {
     val list = remember(lat, lon, date) { Planets.night(lat, lon, date, zone) }
     val dark = LocalIsDark.current
     val visible = list.count { it.visible }
@@ -151,6 +158,7 @@ private fun PlanetsTab(lat: Double, lon: Double, date: LocalDate, zone: ZoneId) 
                     "Più alto alle ${hm(v.best)}: ${v.bestAltitude.roundToInt()}° sull'orizzonte, ${towards(v.bestAzimuth)}",
                     fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                TextButton(onClick = { onShow("planet:${v.planet.name}") }) { Text("Mostrami dov'è") }
             } else {
                 Text(
                     if (v.elongation in 0.1..10.0) "Non visibile: troppo vicino al Sole" else "Non visibile: sotto l'orizzonte quando il cielo è buio",
@@ -164,7 +172,7 @@ private fun PlanetsTab(lat: Double, lon: Double, date: LocalDate, zone: ZoneId) 
 // ---------------------------------------------------------------- Via Lattea
 
 @Composable
-private fun MilkyWayTab(lat: Double, lon: Double, date: LocalDate, zone: ZoneId) {
+private fun MilkyWayTab(lat: Double, lon: Double, date: LocalDate, zone: ZoneId, onShow: () -> Unit) {
     val night = remember(lat, lon, date) { NightSky.milkyWay(lat, lon, date, zone) }
     val good by produceState<List<NightSky.MilkyWayNight>?>(null, lat, lon) {
         value = withContext(Dispatchers.Default) { NightSky.nextGoodNights(lat, lon, LocalDate.now(), zone) }
@@ -187,6 +195,7 @@ private fun MilkyWayTab(lat: Double, lon: Double, date: LocalDate, zone: ZoneId)
                     if (night.moonUpShare > 0.05) ", sopra l'orizzonte per il ${(night.moonUpShare * 100).roundToInt()}% del tempo" else ", sotto l'orizzonte",
                 fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            TextButton(onClick = onShow) { Text("Mostrami dov'è") }
         } else {
             Text("Stanotte il centro della Via Lattea non è visibile", fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Text(
@@ -294,6 +303,11 @@ private fun SatellitesTab(vm: AppViewModel, lat: Double, lon: Double) {
                         fontSize = 14.sp,
                     )
                     Text("Visibile per circa $minutes min", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (p.start.time.isBefore(java.time.Instant.now().plusSeconds(24 * 3600L))) {
+                        TextButton(onClick = { vm.navigate(Screen.SkyView("sat:${p.catalog}:${p.start.time.epochSecond}")) }) {
+                            Text("Mostrami il percorso")
+                        }
+                    }
                 }
             }
         }
@@ -314,8 +328,8 @@ private val SKY_GUIDES = listOf(
         purpose = "Ti dice quali **pianeti** sono visibili nella notte scelta, a che ora e in che direzione. " +
             "Venere, Giove e Saturno sono ottimi soggetti sopra un paesaggio o accanto alla luna.",
         steps = listOf(
-            "Controlla il **luogo** (Usa GPS) e scegli la **notte** con le frecce.",
-            "Guarda gli orari di visibilità e la **direzione**: aiutati con la bussola in Calcolatori → Sole e Luna.",
+            "Controlla il **luogo** (pulsante **GPS**) e scegli la **notte** con le frecce.",
+            "Guarda gli orari di visibilità e la **direzione**: per trovarlo usa **Trova nel cielo** (pulsante in alto).",
             "Per un paesaggio con il pianeta: **treppiede**, focale corta, posa di qualche secondo, ISO 800–1600.",
         ),
         tips = listOf(
@@ -335,7 +349,7 @@ private val SKY_GUIDES = listOf(
         tips = listOf(
             "Dall'Italia il centro galattico resta **basso** (10–20°): serve un orizzonte sud libero da monti e città.",
             "La stagione va da **marzo** (prima dell'alba) a **settembre** (in prima serata); il periodo migliore è maggio–agosto.",
-            "Per il tempo di posa usa il calcolatore **Stelle** (regola NPF) e resta a 18 mm.",
+            "Per il tempo di posa usa Calcoli di scatto → **Stelle senza scie** (regola NPF) e resta a 18 mm.",
         ),
     ),
     ToolInfo(

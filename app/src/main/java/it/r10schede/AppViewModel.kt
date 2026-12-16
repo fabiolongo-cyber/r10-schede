@@ -51,8 +51,12 @@ sealed interface Screen {
     ) : Screen
     data class Guide(val id: String) : Screen
     data class Calc(val tab: Int = 0) : Screen
+    /** Sole e luna: ora d'oro e ora blu, direzione di alba, tramonto e luna. */
+    data class Light(val tab: Int = 0) : Screen
     data class Camera(val tab: Int = 0) : Screen
     data class Sky(val tab: Int = 0) : Screen
+    /** Mirino e mappa del cielo; [target] = oggetto da trovare (es. "planet:JUPITER", "core", "sat:25544:1700000000"). */
+    data class SkyView(val target: String? = null) : Screen
     data object Places : Screen
     data object Settings : Screen
     data object Credits : Screen
@@ -69,6 +73,8 @@ sealed interface SatUi {
         val lon: Double,
         /** avviso se i dati non sono stati aggiornati (per esempio senza rete) */
         val warning: String? = null,
+        /** orbite usate, per disegnare i percorsi nel mirino del cielo */
+        val satellites: List<it.r10schede.calc.Tle> = emptyList(),
     ) : SatUi
     data class Error(val message: String) : SatUi
 }
@@ -96,6 +102,41 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var placesUi by mutableStateOf<PlacesUi>(PlacesUi.Idle)
         private set
+
+    private val spotStore = it.r10schede.data.SpotStore(app)
+
+    /** I miei punti di ripresa: punti di ripresa salvati sul telefono. */
+    var spots by mutableStateOf<List<it.r10schede.data.SavedSpot>>(emptyList())
+        private set
+
+    init {
+        viewModelScope.launch { spots = withContext(Dispatchers.IO) { spotStore.load() } }
+    }
+
+    fun saveSpot(spot: it.r10schede.data.SavedSpot) {
+        spots = (spots.filter { it.id != spot.id } + spot).sortedBy { it.name.lowercase() }
+        persistSpots()
+    }
+
+    fun deleteSpot(id: Long) {
+        spots = spots.filter { it.id != id }
+        persistSpots()
+    }
+
+    private fun persistSpots() {
+        val copy = spots
+        viewModelScope.launch(Dispatchers.IO) { runCatching { spotStore.save(copy) } }
+    }
+
+    /** Correzione della bussola (gradi) impostata allineando il mirino su un astro; vale fino alla chiusura dell'app. */
+    var skyCorrection by mutableStateOf(0.0)
+
+    private var starCache: List<it.r10schede.calc.StarCatalog.Star>? = null
+
+    /** Catalogo delle stelle (assets/stars.txt), letto una volta sola. Da chiamare fuori dal thread principale. */
+    fun stars(): List<it.r10schede.calc.StarCatalog.Star> = starCache ?: it.r10schede.calc.StarCatalog.parse(
+        getApplication<Application>().assets.open("stars.txt").bufferedReader(Charsets.UTF_8).use { it.readText() },
+    ).also { starCache = it }
     val tts = TtsEngine(app)
     val stt = SpeechInput(app)
 
@@ -387,7 +428,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val passes = withContext(Dispatchers.Default) {
                 SatPasses.passes(o.satellites, s.lat, s.lon, java.time.Instant.now(), hours = 72)
             }
-            satUi = SatUi.Ready(passes.take(60), o.fetchedAt, s.lat, s.lon, warning)
+            val shown = passes.take(60)
+            val used = shown.map { it.catalog }.toSet()
+            satUi = SatUi.Ready(shown, o.fetchedAt, s.lat, s.lon, warning, o.satellites.filter { it.catalog in used })
         }
     }
 

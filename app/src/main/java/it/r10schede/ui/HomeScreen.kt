@@ -26,7 +26,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
@@ -75,9 +77,9 @@ fun HomeScreen(vm: AppViewModel, data: AppData) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("R10 Schede", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp)
+                        Text("PhotoSupport", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp)
                         Text(
-                            "EOS R10 · RF-S 18-150 · ${data.scenarios.size} scenari",
+                            "Dove, quando e come scattare · EOS R10 con RF-S 18-150",
                             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
                         )
                     }
@@ -87,11 +89,19 @@ fun HomeScreen(vm: AppViewModel, data: AppData) {
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    QuickAction(Icons.Filled.PhotoCamera, "Fotocamera", Modifier.weight(1f)) { vm.navigate(Screen.Camera()) }
-                    QuickAction(Icons.Filled.Calculate, "Calcolatori", Modifier.weight(1f)) { vm.navigate(Screen.Calc()) }
-                    QuickAction(Icons.Filled.NightsStay, "Cielo", Modifier.weight(1f)) { vm.navigate(Screen.Sky()) }
-                    QuickAction(Icons.Filled.Place, "Luoghi", Modifier.weight(1f)) { vm.navigate(Screen.Places) }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionLabel("Strumenti")
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        QuickAction(Icons.Filled.PhotoCamera, "Misura la luce", Modifier.weight(1f)) { vm.navigate(Screen.Camera()) }
+                        QuickAction(Icons.Filled.Calculate, "Calcoli di scatto", Modifier.weight(1f)) { vm.navigate(Screen.Calc()) }
+                        QuickAction(Icons.Filled.WbSunny, "Sole e luna", Modifier.weight(1f)) { vm.navigate(Screen.Light()) }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        QuickAction(Icons.Filled.NightsStay, "Cielo notturno", Modifier.weight(1f)) { vm.navigate(Screen.Sky()) }
+                        QuickAction(Icons.Filled.Explore, "Trova nel cielo", Modifier.weight(1f)) { vm.navigate(Screen.SkyView()) }
+                        QuickAction(Icons.Filled.Place, "Luoghi", Modifier.weight(1f)) { vm.navigate(Screen.Places) }
+                    }
+                    SectionLabel("Schede per scena: scegli o descrivi a voce", Modifier.padding(top = 8.dp))
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -188,8 +198,8 @@ private fun QuickAction(icon: ImageVector, label: String, modifier: Modifier = M
     ) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
         Text(
-            label, color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp, start = 2.dp, end = 2.dp),
+            label, color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp, start = 4.dp, end = 4.dp),
         )
     }
 }

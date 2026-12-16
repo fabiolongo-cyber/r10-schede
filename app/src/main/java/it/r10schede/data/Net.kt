@@ -7,7 +7,7 @@ import java.net.URLEncoder
 
 /** Richieste HTTP essenziali. Da chiamare fuori dal thread principale. */
 object Net {
-    private const val USER_AGENT = "R10Schede/1.0 (app personale per fotografia)"
+    private const val USER_AGENT = "PhotoSupport/1.0 (app personale per fotografia)"
 
     fun get(url: String): String = request(url, null)
 

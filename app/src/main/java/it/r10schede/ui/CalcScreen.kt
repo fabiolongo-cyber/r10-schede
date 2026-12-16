@@ -66,6 +66,8 @@ import it.r10schede.AppViewModel
 import it.r10schede.Screen
 import it.r10schede.calc.PhotoCalc
 import it.r10schede.calc.SunCalc
+import it.r10schede.calc.TimeLapseCalc
+import androidx.compose.foundation.clickable
 import it.r10schede.ui.theme.LocalIsDark
 import it.r10schede.ui.theme.blueHourColor
 import it.r10schede.ui.theme.sunColor
@@ -77,16 +79,19 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private val TABS = listOf("Stelle", "Ora d'oro", "Sole e Luna", "Tempo", "PdC")
+private val TABS = listOf("Stelle senza scie", "Foto non mosse", "Zona nitida", "Time-lapse")
+
+/** Guida di ogni scheda, in CALC_GUIDES. */
+private val TAB_GUIDE = listOf(0, 3, 4, 5)
 
 @Composable
 fun CalcScreen(vm: AppViewModel, screen: Screen.Calc) {
-    var tab by rememberSaveable { mutableIntStateOf(screen.tab) }
+    var tab by rememberSaveable { mutableIntStateOf(screen.tab.coerceIn(0, TABS.lastIndex)) }
     var focal by rememberSaveable { mutableIntStateOf(18) }
     var aperture by rememberSaveable { mutableDoubleStateOf(3.5) }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("Calcolatori", onBack = { vm.back() })
+        ScreenHeader("Calcoli di scatto", onBack = { vm.back() })
         Row(
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -97,14 +102,15 @@ fun CalcScreen(vm: AppViewModel, screen: Screen.Calc) {
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            ToolGuide(CALC_GUIDES[tab])
-            if (tab != 1 && tab != 2) {
+            val t = tab.coerceIn(0, TABS.lastIndex)
+            ToolGuide(CALC_GUIDES[TAB_GUIDE[t]])
+            if (t != 3) {
                 LabeledSlider("Focale", "$focal mm", focal.toFloat(), PhotoCalc.MIN_FOCAL.toFloat()..PhotoCalc.MAX_FOCAL.toFloat()) {
                     focal = it.roundToInt()
                     aperture = aperture.coerceAtLeast(PhotoCalc.maxAperture(focal))
                 }
             }
-            if (tab == 0 || tab == 4) {
+            if (t == 0 || t == 2) {
                 val effective = aperture.coerceAtLeast(PhotoCalc.maxAperture(focal))
                 Text("Diaframma", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -112,12 +118,11 @@ fun CalcScreen(vm: AppViewModel, screen: Screen.Calc) {
                 }
             }
             val n = aperture.coerceAtLeast(PhotoCalc.maxAperture(focal))
-            when (tab) {
+            when (t) {
                 0 -> StarsTab(focal, n)
-                1 -> GoldenTab(vm)
-                2 -> SunMoonTab(vm, onChangePlace = { tab = 1 })
-                3 -> ShutterTab(focal)
-                else -> DofTab(focal, n)
+                1 -> ShutterTab(focal)
+                2 -> DofTab(focal, n)
+                else -> TimeLapseTab()
             }
         }
     }
@@ -190,75 +195,100 @@ private fun DofTab(focal: Int, n: Double) {
     )
 }
 
+@Composable
+private fun TimeLapseTab() {
+    var fromClip by rememberSaveable { mutableStateOf(false) }
+    var duration by rememberSaveable { mutableIntStateOf(60) }
+    var clip by rememberSaveable { mutableIntStateOf(10) }
+    var interval by rememberSaveable { mutableIntStateOf(5) }
+    var fps by rememberSaveable { mutableIntStateOf(25) }
+    var format by rememberSaveable { mutableStateOf(TimeLapseCalc.Format.CRAW) }
+
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PillChip("Parto dalla durata della ripresa", !fromClip) { fromClip = false }
+        PillChip("Parto dal video", fromClip) { fromClip = true }
+    }
+    if (!fromClip) {
+        Text("Durata della ripresa", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (m in listOf(10, 20, 30, 45, 60, 90, 120, 180, 240)) PillChip(TimeLapseCalc.formatDuration(m * 60.0), duration == m) { duration = m }
+        }
+    } else {
+        Text("Lunghezza del video", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (s in listOf(5, 10, 15, 20, 30, 45, 60)) PillChip("$s s", clip == s) { clip = s }
+        }
+    }
+    Text("Intervallo tra gli scatti", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (s in listOf(1, 2, 3, 5, 10, 15, 20, 30)) PillChip("$s s", interval == s) { interval = s }
+    }
+    Text("Fotogrammi al secondo e formato", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (f in listOf(24, 25, 30)) PillChip("$f fps", fps == f) { fps = f }
+        for (f in TimeLapseCalc.Format.entries) PillChip(f.label, format == f) { format = f }
+    }
+
+    val i = interval.toDouble()
+    val shots = if (fromClip) TimeLapseCalc.shotsForClip(clip.toDouble(), fps) else TimeLapseCalc.shots(duration.toDouble(), i)
+    val minutes = if (fromClip) TimeLapseCalc.durationMin(shots, i) else duration.toDouble()
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        StatCard("Scatti", "$shots", Modifier.weight(1f), highlight = true)
+        if (fromClip) StatCard("Durata ripresa", TimeLapseCalc.formatDuration(minutes * 60), Modifier.weight(1f), highlight = true)
+        else StatCard("Video finale", TimeLapseCalc.formatClip(TimeLapseCalc.clipSeconds(shots, fps)), Modifier.weight(1f), highlight = true, note = "minuti:secondi")
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        StatCard("Memoria", PhotoCalc.formatDecimal(TimeLapseCalc.memoryGb(shots, format), 1) + " GB", Modifier.weight(1f), note = "circa, in ${format.label}")
+        StatCard("Posa massima", PhotoCalc.formatShutter(TimeLapseCalc.maxShutter(i)), Modifier.weight(1f), note = "per non saltare scatti")
+    }
+    Text(
+        "Il tempo nel video scorre ${TimeLapseCalc.speedUp(i, fps)} volte più veloce: 1 minuto reale dura " +
+            PhotoCalc.formatDecimal(60.0 / TimeLapseCalc.speedUp(i, fps), 1) + " s nel video.",
+        fontSize = 14.sp, lineHeight = 21.sp,
+    )
+    if (shots > 400) {
+        Text(
+            "Oltre 400 scatti: carica bene la batteria e portane una di scorta, la ripresa potrebbe esaurirla.",
+            fontSize = 13.sp, color = MaterialTheme.colorScheme.error,
+        )
+    }
+
+    SectionLabel("Intervallo consigliato")
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.large)) {
+        TimeLapseCalc.PRESETS.forEachIndexed { idx, p ->
+            Row(
+                Modifier.fillMaxWidth().clickable { interval = p.interval }.padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(p.subject, fontSize = 14.sp, fontWeight = if (interval == p.interval) FontWeight.Bold else FontWeight.Normal)
+                    Text(p.note, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text("${p.interval} s", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            }
+            if (idx < TimeLapseCalc.PRESETS.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun GoldenTab(vm: AppViewModel) {
+internal fun GoldenTab(vm: AppViewModel) {
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     var dateEpochDay by rememberSaveable { mutableStateOf(LocalDate.now().toEpochDay()) }
     val date = LocalDate.ofEpochDay(dateEpochDay)
     var showPicker by remember { mutableStateOf(false) }
-    var gpsMsg by remember { mutableStateOf("") }
-    var latText by remember(settings.lat) { mutableStateOf(settings.lat.toString()) }
-    var lonText by remember(settings.lon) { mutableStateOf(settings.lon.toString()) }
 
-    fun saveLocation(loc: Location?) {
-        if (loc == null) { gpsMsg = "Posizione non disponibile: esci all'aperto e riprova, oppure scegli una città."; return }
-        val lat = (loc.latitude * 100).roundToInt() / 100.0
-        val lon = (loc.longitude * 100).roundToInt() / 100.0
-        vm.updateSettings { it.copy(lat = lat, lon = lon, placeName = "Posizione GPS") }
-        gpsMsg = "Posizione aggiornata."
-    }
-    val locLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) {
-            gpsMsg = "Cerco la posizione…"
-            findLocation(context) { saveLocation(it) }
-        } else {
-            gpsMsg = "Senza permesso di posizione puoi scegliere una città o scrivere le coordinate."
-        }
-    }
-
-    Text(
-        "${settings.placeName} · ${PhotoCalc.formatDecimal(settings.lat, 2)}, ${PhotoCalc.formatDecimal(settings.lon, 2)}",
-        fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        OutlinedButton(onClick = {
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                gpsMsg = "Cerco la posizione…"; findLocation(context) { saveLocation(it) }
-            } else locLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
-        }) {
-            Icon(Icons.Filled.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Usa GPS")
-        }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Giorno", fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         OutlinedButton(onClick = { showPicker = true }) {
             Icon(Icons.Filled.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text(date.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ITALIAN)))
+            Text(date.format(DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.ITALIAN)))
         }
     }
-    if (gpsMsg.isNotBlank()) Text(gpsMsg, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (c in SunCalc.CITIES) PillChip(c.name, settings.placeName == c.name) {
-            vm.updateSettings { it.copy(lat = c.lat, lon = c.lon, placeName = c.name) }
-            gpsMsg = ""
-        }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(latText, { latText = it }, label = { Text("Latitudine") }, singleLine = true, modifier = Modifier.weight(1f),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-        OutlinedTextField(lonText, { lonText = it }, label = { Text("Longitudine") }, singleLine = true, modifier = Modifier.weight(1f),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-    }
-    val parsedLat = latText.replace(',', '.').toDoubleOrNull()
-    val parsedLon = lonText.replace(',', '.').toDoubleOrNull()
-    val canApply = parsedLat != null && parsedLon != null && parsedLat in -90.0..90.0 && parsedLon in -180.0..180.0 &&
-        (parsedLat != settings.lat || parsedLon != settings.lon)
-    if (canApply) {
-        TextButton(onClick = { vm.updateSettings { it.copy(lat = parsedLat!!, lon = parsedLon!!, placeName = "Coordinate") } }) {
-            Text("Usa queste coordinate")
-        }
+    if (date != LocalDate.now()) {
+        TextButton(onClick = { dateEpochDay = LocalDate.now().toEpochDay() }, modifier = Modifier.fillMaxWidth()) { Text("Torna a oggi") }
     }
 
     val t = SunCalc.times(settings.lat, settings.lon, date)

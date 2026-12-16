@@ -70,7 +70,7 @@ private fun dir(az: Double) = "${az.roundToInt()}° ${SunMoon.cardinal(az)}"
 private data class DialMark(val azimuth: Double, val color: Color, val label: String, val filled: Boolean)
 
 @Composable
-fun SunMoonTab(vm: AppViewModel, onChangePlace: () -> Unit) {
+fun SunMoonTab(vm: AppViewModel) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val zone = remember { ZoneId.systemDefault() }
     var offset by rememberSaveable { mutableIntStateOf(0) }
@@ -87,14 +87,7 @@ fun SunMoonTab(vm: AppViewModel, onChangePlace: () -> Unit) {
     val setColor = if (dark) Color(0xFFFF8A65) else Color(0xFFC0461B)
     val moonColor = if (dark) Color(0xFFB8C7E0) else Color(0xFF4A5D7E)
 
-    // ---- luogo e data ----
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            "${settings.placeName} · ${PhotoCalc.formatDecimal(settings.lat, 2)}, ${PhotoCalc.formatDecimal(settings.lon, 2)}",
-            fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f),
-        )
-        TextButton(onClick = onChangePlace) { Text("Cambia luogo") }
-    }
+    // ---- data (il luogo è nella barra in alto) ----
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { offset -= 1 }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Giorno prima") }
         Text(date.format(DAY), fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))

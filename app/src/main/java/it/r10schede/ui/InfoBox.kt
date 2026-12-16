@@ -37,20 +37,21 @@ data class ToolInfo(
 /** Riquadro guida richiudibile, in cima a ogni calcolatore e strumento fotocamera. */
 @Composable
 fun ToolGuide(info: ToolInfo, modifier: Modifier = Modifier) {
-    var open by rememberSaveable { mutableStateOf(true) }
+    // le guide partono chiuse: si aprono solo quando servono
+    var open by rememberSaveable(info.purpose) { mutableStateOf(false) }
     val on = MaterialTheme.colorScheme.onPrimaryContainer
     Column(
         modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.large)
             .clickable { open = !open }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = if (open) 12.dp else 9.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Guida", color = on, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
-            Text(if (open) "Nascondi" else "Mostra", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            Text("Come funziona", color = on, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Text(if (open) "Chiudi" else "Apri la guida", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
         }
         if (!open) return@Column
 
@@ -112,7 +113,7 @@ val CALC_GUIDES = listOf(
         purpose = "Per **pianificare l'uscita**: ti dice a che ora c'è la luce migliore in un luogo e in una data. " +
             "Funziona **offline**, con un calcolo astronomico.",
         steps = listOf(
-            "Scegli il **luogo**: GPS, una città o le coordinate.",
+            "Controlla il **luogo** nella barra in alto: **GPS**, oppure **Cambia** per scegliere una città o scrivere le coordinate.",
             "Scegli la **data** con il calendario.",
             "Leggi gli orari di **ora blu**, **ora d'oro**, **alba** e **tramonto** e arriva sul posto un po' prima.",
         ),
@@ -127,7 +128,7 @@ val CALC_GUIDES = listOf(
         purpose = "Per sapere **da dove** sorgono e tramontano sole e luna, in che **fase** è la luna e quando il cielo è **completamente buio**. " +
             "Serve a scegliere il punto di ripresa: il sole dietro il monumento, la luna che sorge sopra la montagna, una notte senza luna per la Via Lattea.",
         steps = listOf(
-            "Controlla il **luogo** (si cambia nella scheda Ora d'oro) e scegli il **giorno** con le frecce.",
+            "Controlla il **luogo** nella barra in alto e scegli il **giorno** con le frecce.",
             "Tieni il telefono **in piano** o in verticale come per scattare: il quadrante ruota e la **tacca in alto** indica dove stai guardando.",
             "Girati finché la tacca coincide con il segno di alba, tramonto o luna: quella è la direzione in cui li vedrai.",
         ),
@@ -168,6 +169,22 @@ val CALC_GUIDES = listOf(
             "**Iperfocale**: mettendo a fuoco lì, è nitido tutto da metà di quella distanza all'infinito.",
             "Oltre f/11 la nitidezza generale cala per la diffrazione: per i paesaggi **f/8** è un buon compromesso.",
             "Sfondo molto sfocato: focale lunga, diaframma tutto aperto, soggetto vicino e sfondo lontano.",
+        ),
+    ),
+    ToolInfo(
+        purpose = "Per preparare un **time-lapse**: tante foto scattate a intervalli regolari e poi montate in un video, così nuvole, stelle, " +
+            "traffico o un tramonto scorrono velocissimi. Ti dice quanti scatti servono, quanto dura la ripresa, quanto sarà lungo il video e quanto spazio occupa.",
+        steps = listOf(
+            "Scegli se partire dalla **durata della ripresa** (per esempio un tramonto di 60 minuti) o dalla **lunghezza del video** che vuoi ottenere.",
+            "Scegli l'**intervallo** tra uno scatto e l'altro: tocca un soggetto nell'elenco per l'intervallo consigliato.",
+            "Leggi scatti, durata, memoria e **posa massima**, poi sulla R10: menu di scatto → **Timer intervallo**, imposta intervallo e numero di scatti.",
+        ),
+        tips = listOf(
+            "Il video si monta a **25 fotogrammi al secondo** (o 24/30): 10 secondi di video = 250 scatti.",
+            "Usa **M** con tempo, diaframma e ISO fissi, **bilanciamento del bianco manuale**, **fuoco manuale** e **IS Off** sul treppiede: altrimenti il video sfarfalla.",
+            "La posa deve essere più corta dell'intervallo di almeno un secondo, per dare tempo alla R10 di salvare il file.",
+            "Per molti scatti preferisci **C-RAW** o JPEG: la scheda si riempie meno e la batteria dura di più. Per riprese lunghe porta batterie di scorta.",
+            "In alternativa la R10 ha la modalità **Filmato time-lapse**, che crea direttamente il video nella fotocamera (senza le singole foto RAW).",
         ),
     ),
 )

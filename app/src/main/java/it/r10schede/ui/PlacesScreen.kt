@@ -49,6 +49,8 @@ import it.r10schede.data.AppData
 import it.r10schede.data.PhotoPlace
 import it.r10schede.data.PlaceKind
 import it.r10schede.data.Places
+import it.r10schede.data.SavedSpot
+import kotlin.math.abs
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -76,9 +78,24 @@ fun PlacesScreen(vm: AppViewModel, data: AppData) {
     val zone = remember { ZoneId.systemDefault() }
     val date = LocalDate.now().plusDays(offset.toLong())
     val ui = vm.placesUi
+    var tab by rememberSaveable { mutableIntStateOf(0) }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("Luoghi da fotografare", onBack = { vm.back() })
+        ScreenHeader("Luoghi", onBack = { vm.back() })
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PillChip("Luoghi vicini da scoprire", tab == 0) { tab = 0 }
+            PillChip("I miei punti di ripresa" + if (vm.spots.isNotEmpty()) " (${vm.spots.size})" else "", tab == 1) { tab = 1 }
+        }
+        if (tab == 1) {
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) { MySpotsContent(vm) }
+            return@Column
+        }
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -178,7 +195,15 @@ private fun PlaceCard(vm: AppViewModel, data: AppData, p: PhotoPlace, lat: Doubl
         light.milkyWay?.let {
             LightLine("Via Lattea", "${phm(it)} sopra il soggetto, luna al ${(light.moonFraction * 100).roundToInt()}%")
         }
-        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val saved = vm.spots.any { it.name == p.name && abs(it.lat - p.lat) < 1e-5 && abs(it.lon - p.lon) < 1e-5 }
+            OutlinedButton(
+                onClick = {
+                    val now = System.currentTimeMillis()
+                    vm.saveSpot(SavedSpot(now, p.name, p.lat, p.lon, dir, p.kind.label, now))
+                },
+                enabled = !saved,
+            ) { Text(if (saved) "Salvato" else "Salva") }
             if (scenario != null) {
                 OutlinedButton(onClick = { vm.openCard(scenario.id) }) {
                     Text("Scheda ${scenario.number()}")
@@ -198,7 +223,7 @@ private fun PlaceCard(vm: AppViewModel, data: AppData, p: PhotoPlace, lat: Doubl
 }
 
 @Composable
-private fun LightLine(label: String, value: String) {
+internal fun LightLine(label: String, value: String) {
     Row {
         Text("$label: ", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         Text(value, fontSize = 14.sp, modifier = Modifier.weight(1f))
@@ -209,14 +234,14 @@ private val PLACES_GUIDE = ToolInfo(
     purpose = "Trova **luoghi da fotografare** intorno a te (panorami, cime, cascate, fari, castelli, laghi…) da OpenStreetMap " +
         "e calcola per ognuno l'**orario migliore**: luce frontale, controluce, ora blu e, di notte, la Via Lattea.",
     steps = listOf(
-        "Premi **Usa GPS** (o lascia il luogo salvato) e scegli il **raggio**.",
+        "Premi **GPS** nella barra del luogo (o lascia quello salvato) e scegli il **raggio**.",
         "Premi **Cerca**: l'elenco parte dal luogo più vicino.",
         "Scegli il **giorno** con le frecce e leggi gli orari; apri la **scheda** consigliata per le impostazioni della R10 o la **mappa** per arrivarci.",
     ),
     tips = listOf(
         "**Luce frontale**: il sole è alle tue spalle e illumina il soggetto, colori pieni. **Controluce**: il sole è dietro il soggetto, ideale per silhouette e riflessi.",
         "La direzione dell'inquadratura viene da OpenStreetMap quando è indicata, altrimenti è quella da dove sei tu verso il luogo: se lo fotograferai da un altro lato, gli orari cambiano.",
-        "Per i punti panoramici senza direzione valgono l'ora d'oro e l'ora blu: per la direzione del sole usa Calcolatori → Sole e Luna.",
+        "Per i punti panoramici senza direzione valgono l'ora d'oro e l'ora blu: per la direzione del sole usa Sole e luna → Dove sorgono sole e luna.",
         "I dati sono di OpenStreetMap (© contributori OpenStreetMap, licenza ODbL).",
     ),
 )

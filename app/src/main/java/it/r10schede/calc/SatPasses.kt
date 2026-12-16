@@ -151,4 +151,28 @@ object SatPasses {
         }
         return out.sortedBy { it.start.time }
     }
+
+    /** Percorso nel cielo di un passaggio, un punto ogni [stepSec] secondi (anche un po' prima e dopo la parte visibile). */
+    fun track(tle: Tle, pass: Pass, lat: Double, lon: Double, stepSec: Long = 10, marginSec: Long = 60): List<Point> {
+        val prop = Sgp4(tle)
+        val obs = observerEcef(lat, lon)
+        val out = ArrayList<Point>()
+        var t = pass.start.time.minusSeconds(marginSec)
+        val end = pass.end.time.plusSeconds(marginSec)
+        while (!t.isAfter(end)) {
+            val pos = prop.position(prop.minutesSinceEpoch(t)) ?: break
+            val lk = look(pos, t, lat, lon, obs)
+            if (lk.elevation > -2) out += Point(t, lk.azimuth, lk.elevation)
+            t = t.plusSeconds(stepSec)
+        }
+        return out
+    }
+
+    /** Posizione del satellite all'istante [t]. */
+    fun at(tle: Tle, t: Instant, lat: Double, lon: Double): Point? {
+        val prop = Sgp4(tle)
+        val pos = prop.position(prop.minutesSinceEpoch(t)) ?: return null
+        val lk = look(pos, t, lat, lon)
+        return Point(t, lk.azimuth, lk.elevation)
+    }
 }

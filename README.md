@@ -1,6 +1,6 @@
-# R10 Schede
+# PhotoSupport
 
-App Android personale che aiuta a usare la **Canon EOS R10 con RF-S 18-150**: scegli la situazione dalla lista oppure descrivila a voce, e l'app apre la scheda con le impostazioni consigliate e come regolarle sulla macchina. La scheda si può anche farsi leggere a voce. Funziona **completamente offline**: l'app non chiede nemmeno il permesso Internet.
+App Android personale che aiuta a usare la **Canon EOS R10 con RF-S 18-150**: scegli la situazione dalla lista oppure descrivila a voce, e l'app apre la scheda con le impostazioni consigliate e come regolarle sulla macchina. La scheda si può anche farsi leggere a voce. In più: misura della luce con la fotocamera del telefono, calcoli di scatto (stelle senza scie, foto non mosse, zona nitida, time-lapse), sole e luna, cielo notturno con realtà aumentata, luoghi vicini e i tuoi punti di ripresa con il periodo migliore. Quasi tutto funziona **offline**: internet serve solo per scaricare le orbite dei satelliti e per cercare luoghi vicini su OpenStreetMap.
 
 Progetto completo: [docs/PROGETTO.md](docs/PROGETTO.md) · Schema dei dati: [docs/DATI.md](docs/DATI.md)
 
@@ -13,15 +13,17 @@ Progetto completo: [docs/PROGETTO.md](docs/PROGETTO.md) · Schema dei dati: [doc
   - valori + come si imposta;
   - valori + consiglio;
   - passo-passo guidato, con i comandi vocali "avanti", "ripeti", "indietro" e "stop".
-- **Calcolatori**: stelle (regola 500 e NPF), ora d'oro e ora blu (GPS o città, calcolo offline), tempo minimo contro il mosso, profondità di campo e iperfocale.
+- **Calcoli di scatto**: stelle senza scie (regola 500 e NPF), foto non mosse, zona nitida (profondità di campo e iperfocale), time-lapse.
+- **Sole e luna**: ora d'oro e ora blu, dove sorgono e tramontano sole e luna (GPS o città, calcolo offline).
+- **Misura la luce**, **Cielo notturno**, **Trova nel cielo** (realtà aumentata e mappa del cielo), **Luoghi** (luoghi vicini e i tuoi punti di ripresa).
 - **Scorciatoie**:
-  - riquadro "R10 Ascolta" nel pannello rapido;
-  - pressione lunga sull'icona → "Descrivi la scena" o "Calcolatori".
+  - riquadro "Descrivi la scena" nel pannello rapido;
+  - pressione lunga sull'icona → "Descrivi la scena" o "Calcoli di scatto".
 
 ## Installare l'app sul telefono
 
 1. Dal telefono apri la pagina **Releases** del repository e scegli la più recente (*Latest*).
-2. Tocca il file `R10Schede-1.0.N.apk` per scaricarlo.
+2. Tocca il file `PhotoSupport-1.0.N.apk` per scaricarlo.
 3. Aprilo. La prima volta Android chiede di consentire "Installa app sconosciute" per il browser: consenti e torna indietro.
 4. Gli aggiornamenti si installano sopra la versione precedente, mantenendo le impostazioni.
 

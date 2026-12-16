@@ -88,7 +88,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.ln
 import kotlin.math.roundToInt
 
-private val CAMERA_TABS = listOf("Esposimetro", "Colore luce", "Riconosci")
+private val CAMERA_TABS = listOf("Esposizione", "Colore della luce", "Che scena è?")
 
 /** Un solo thread per l'analisi dei fotogrammi, condiviso da tutta l'app. */
 private val analysisExecutor by lazy { Executors.newSingleThreadExecutor() }
@@ -168,7 +168,7 @@ fun CameraScreen(vm: AppViewModel, data: AppData, screen: Screen.Camera) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("Fotocamera", onBack = { vm.back() })
+        ScreenHeader("Misura la luce", onBack = { vm.back() })
         Row(
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -189,7 +189,7 @@ fun CameraScreen(vm: AppViewModel, data: AppData, screen: Screen.Camera) {
                     Text("Consenti la fotocamera")
                 }
                 Text(
-                    "Se hai negato il permesso in modo definitivo: Impostazioni di Android → App → R10 Schede → Autorizzazioni → Fotocamera.",
+                    "Se hai negato il permesso in modo definitivo: Impostazioni di Android → App → PhotoSupport → Autorizzazioni → Fotocamera.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
                 )
             }
