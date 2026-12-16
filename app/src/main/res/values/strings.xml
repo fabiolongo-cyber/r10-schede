@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">R10 Schede</string>
+    <string name="tile_label">R10 Ascolta</string>
+    <string name="shortcut_listen_short">Descrivi la scena</string>
+    <string name="shortcut_listen_long">Descrivi la scena a voce</string>
+    <string name="shortcut_calc_short">Calcolatori</string>
+    <string name="shortcut_calc_long">Calcolatori foto</string>
+</resources>

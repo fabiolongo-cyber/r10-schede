@@ -1,0 +1,247 @@
+{
+ "lens": {
+  "scene": "Il tuo obiettivo: RF-S 18-150",
+  "title": "Canon EOS R50 mit Canon RF-S 18-150mm F3.5-6.3 IS STM Objektiv 31.12.2025.jpg",
+  "author": "SmallSonMarex",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Canon_EOS_R50_mit_Canon_RF-S_18-150mm_F3.5-6.3_IS_STM_Objektiv_31.12.2025.jpg"
+ },
+ "scn": {
+  "scene": "Modi SCN utili",
+  "title": "Canon EOS R10 22 nov 2022c.jpg",
+  "author": "昼落ち",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Canon_EOS_R10_22_nov_2022c.jpg"
+ },
+ "base": {
+  "scene": "Auto-tutto / famiglia",
+  "title": "Family Picnic Near Orchard Point Marina.jpg",
+  "author": "Rick Obst",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Family_Picnic_Near_Orchard_Point_Marina.jpg"
+ },
+ "low": {
+  "scene": "Interni / poca luce",
+  "title": "DZ6 2644 Cozy candlelit dinner tables set for an intimate evening at a charming Thai restaurant.jpg",
+  "author": "PattayaPatrol",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:DZ6_2644_Cozy_candlelit_dinner_tables_set_for_an_intimate_evening_at_a_charming_Thai_restaurant.jpg"
+ },
+ "party": {
+  "scene": "Feste e cerimonie",
+  "title": "Italy - birthday cake with candles 5.jpg",
+  "author": "Francesca Cesa Bianchi, Milano",
+  "license": "CC BY-SA 3.0 it",
+  "url": "https://commons.wikimedia.org/wiki/File:Italy_-_birthday_cake_with_candles_5.jpg"
+ },
+ "fl": {
+  "scene": "Con flash incorporato",
+  "title": "The built in flash of a SLR camera, Pentax MZ-30, firing 1.jpg",
+  "author": "W.carter",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:The_built_in_flash_of_a_SLR_camera,_Pentax_MZ-30,_firing_1.jpg"
+ },
+ "snow": {
+  "scene": "Neve / luce forte",
+  "title": "Mountains in snow, Mountain lake, Chola Valley, Nepal, Himalayas.jpg",
+  "author": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Mountains_in_snow,_Mountain_lake,_Chola_Valley,_Nepal,_Himalayas.jpg"
+ },
+ "selfie": {
+  "scene": "Selfie e vlog",
+  "title": "A woman taking selfie on Luoyang Bridge, Quanzhou (20201001150243).jpg",
+  "author": "N509FZ",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:A_woman_taking_selfie_on_Luoyang_Bridge,_Quanzhou_(20201001150243).jpg"
+ },
+ "land": {
+  "scene": "Paesaggio",
+  "title": "Lake Sylvester during the sunrise, Kahurangi, New Zealand.jpg",
+  "author": "Michal Klajban",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Lake_Sylvester_during_the_sunrise,_Kahurangi,_New_Zealand.jpg"
+ },
+ "port": {
+  "scene": "Ritratto",
+  "title": "Fashionable woman and bokeh (Unsplash).jpg",
+  "author": "chelsea ferenando chelferen",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fashionable_woman_and_bokeh_(Unsplash).jpg"
+ },
+ "grp": {
+  "scene": "Gruppo / amici",
+  "title": "Girls at Columbia University.jpg",
+  "author": "Presta",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Girls_at_Columbia_University.jpg"
+ },
+ "sport": {
+  "scene": "Sport / azione",
+  "title": "Osaka07 D6A M200M final race.jpg",
+  "author": "Eckhard Pecher (Arcimboldo)",
+  "license": "CC BY 2.5",
+  "url": "https://commons.wikimedia.org/wiki/File:Osaka07_D6A_M200M_final_race.jpg"
+ },
+ "wild": {
+  "scene": "Animali / uccelli / natura",
+  "title": "Kaka flying with wings spread.jpg",
+  "author": "Pseudopanax at English Wikipedia",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Kaka_flying_with_wings_spread.jpg"
+ },
+ "pan": {
+  "scene": "Panning",
+  "title": "QJMOTOR Race 600 on Chaoyang North Road.jpg",
+  "author": "TurnOnTheNight",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:QJMOTOR_Race_600_on_Chaoyang_North_Road.jpg"
+ },
+ "trav": {
+  "scene": "Viaggio / città",
+  "title": "Sunset In The Old Town Bucharest Romania Travel Photography (214564767).jpeg",
+  "author": "Giuseppe Milo",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sunset_In_The_Old_Town_Bucharest_Romania_Travel_Photography_(214564767).jpeg"
+ },
+ "arch": {
+  "scene": "Architettura / chiese",
+  "title": "Finishing of the Western facade of the Kazan Cathedral.jpg",
+  "author": "Александр Байдуков",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Finishing_of_the_Western_facade_of_the_Kazan_Cathedral.jpg"
+ },
+ "live": {
+  "scene": "Concerti / spettacoli",
+  "title": "Guitarist performs on stage during a nighttime concert.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Guitarist_performs_on_stage_during_a_nighttime_concert.jpg"
+ },
+ "star": {
+  "scene": "Notte / stelle",
+  "title": "Copper Breaks State Park with the Milky Way Galaxy.jpg",
+  "author": "Matthew T Rader",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Copper_Breaks_State_Park_with_the_Milky_Way_Galaxy.jpg"
+ },
+ "fire": {
+  "scene": "Fuochi d'artificio",
+  "title": "Fireworks in night sky, Rostov-on-Don, Russia.jpg",
+  "author": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fireworks_in_night_sky,_Rostov-on-Don,_Russia.jpg"
+ },
+ "water": {
+  "scene": "Acqua setosa / cascate",
+  "title": "Khlong Lan Waterfall 2.jpg",
+  "author": "WWinnz",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Khlong_Lan_Waterfall_2.jpg"
+ },
+ "sun": {
+  "scene": "Tramonto / controluce",
+  "title": "Leigh-on-Sea beach sunset (Unsplash).jpg",
+  "author": "Joshua Fuller joshuafuller",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Leigh-on-Sea_beach_sunset_(Unsplash).jpg"
+ },
+ "macro": {
+  "scene": "Fiori / dettagli",
+  "title": "Pink flower macro (8984430014).jpg",
+  "author": "Sheila Sund from Salem, United States",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Pink_flower_macro_(8984430014).jpg"
+ },
+ "food": {
+  "scene": "Cibo",
+  "title": "Margherita pizza on plate 2.jpg",
+  "author": "Shisma",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Margherita_pizza_on_plate_2.jpg"
+ },
+ "tl": {
+  "scene": "Time-lapse",
+  "title": "Warner Wetlands big sky time-lapse video (49985262447).jpg",
+  "author": "BLM Oregon & Washington",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Warner_Wetlands_big_sky_time-lapse_video_(49985262447).jpg"
+ },
+ "vid": {
+  "scene": "Video",
+  "title": "Video recording behind Shibuya Stream.jpg",
+  "author": "Syced",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Video_recording_behind_Shibuya_Stream.jpg"
+ },
+ "fix": {
+  "scene": "Se qualcosa non va",
+  "title": "Olympus mirrorless camera.jpg",
+  "author": "AlbertGy",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Olympus_mirrorless_camera.jpg"
+ },
+ "moon": {
+  "scene": "Luna",
+  "title": "Full moon over Gullmarn fjord at Holma Marina 2.jpg",
+  "author": "W.carter",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Full_moon_over_Gullmarn_fjord_at_Holma_Marina_2.jpg"
+ },
+ "trail": {
+  "scene": "Scie di luci",
+  "title": "Long exposure of Hong Kong street (125873797).jpg",
+  "author": "Jan Philipp Kohrs",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Long_exposure_of_Hong_Kong_street_(125873797).jpg"
+ },
+ "zoo": {
+  "scene": "Zoo e acquario",
+  "title": "Giraffes - Copenhagen Zoo - DSC09012.JPG",
+  "author": "Daderot",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Giraffes_-_Copenhagen_Zoo_-_DSC09012.JPG"
+ },
+ "hike": {
+  "scene": "Escursioni",
+  "title": "Hiking trail at Námafjall Mountain, Iceland, 20240716 1140 1373.jpg",
+  "author": "Jakub Hałun",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Hiking_trail_at_N%C3%A1mafjall_Mountain,_Iceland,_20240716_1140_1373.jpg"
+ },
+ "pets": {
+  "scene": "Animali domestici",
+  "title": "Domestic shorthair cat portrait in grass.jpg",
+  "author": "<a href=\"https://pixnio.com/media/grey-domestic-cat-nose-",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Domestic_shorthair_cat_portrait_in_grass.jpg"
+ },
+ "pano": {
+  "scene": "Panoramica / HDR",
+  "title": "Sumas Mountain panorama.jpg",
+  "author": "The Cosmonaut",
+  "license": "CC BY-SA 2.5 ca",
+  "url": "https://commons.wikimedia.org/wiki/File:Sumas_Mountain_panorama.jpg"
+ },
+ "fog": {
+  "scene": "Nebbia e pioggia",
+  "title": "Morning fog at some trees by Keravanjoki river in Vantaa, Finland, 2021 October.jpg",
+  "author": "Ximonic (Simo Räsänen)",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Morning_fog_at_some_trees_by_Keravanjoki_river_in_Vantaa,_Finland,_2021_October.jpg"
+ },
+ "glass": {
+  "scene": "Da finestra / treno",
+  "title": "Train window landscape (24014361208).jpg",
+  "author": "James Petts from London, England",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Train_window_landscape_(24014361208).jpg"
+ },
+ "silh": {
+  "scene": "Silhouette",
+  "title": "Silhouette of a fisherman standing on his pirogue at sunset with orange clouds in Don Det Si Phan Don Laos.jpg",
+  "author": "Basile Morin",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Silhouette_of_a_fisherman_standing_on_his_pirogue_at_sunset_with_orange_clouds_in_Don_Det_Si_Phan_Don_Laos.jpg"
+ }
+}

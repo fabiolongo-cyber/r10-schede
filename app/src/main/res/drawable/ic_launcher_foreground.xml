@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Corpo macchina stilizzato con obiettivo, dentro la zona sicura 66dp -->
+    <path
+        android:fillColor="#FFF2A93B"
+        android:pathData="M40,38l4,-6h20l4,6h8a4,4 0,0 1,4 4v28a4,4 0,0 1,-4 4H32a4,4 0,0 1,-4 -4V42a4,4 0,0 1,4 -4z" />
+    <path
+        android:fillColor="#FF111316"
+        android:pathData="M54,44a12,12 0,1 0,0.01 0zM54,48a8,8 0,1 1,-0.01 0z" />
+    <path
+        android:fillColor="#FF111316"
+        android:pathData="M70,43h4v3h-4z" />
+</vector>
